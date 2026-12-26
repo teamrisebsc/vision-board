@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vision board builder</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Fill in your business plan and turn it into a vision board. Your work stays on your own device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Ccircle cx='21' cy='12' r='6' fill='%23f59a23'/%3E%3Cpath d='M2 27 12 11l6 9 4-5 8 12z' fill='%23d8131b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#d8131b;--ink:#17130f;--soft:#5d5650;--line:#d9d3cc;--wash:#f4f1ed}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:17px/1.5 Jost,"Century Gothic",system-ui,sans-serif;color:var(--ink);background:#fff}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 15px;border:1px solid var(--ink);border-radius:6px;background:#fff;cursor:pointer;font-weight:500}
+button:hover{background:var(--wash)}button:disabled{opacity:.4;cursor:default}
+.main{background:var(--red);border-color:var(--red);color:#fff}.main:hover{background:#b30d14}
+:focus-visible{outline:3px solid #1769d2;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px;border-bottom:3px solid var(--red)}
+h1{font-size:25px;line-height:1.1;margin:0}
+#status{color:var(--soft);font-size:15px;margin-right:auto}
+#status.bad{color:var(--red);font-weight:600}
+nav{display:flex;gap:4px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0}
+nav button[aria-selected=true]{border-color:var(--red);font-weight:700}
+main{display:grid;grid-template-columns:minmax(360px,460px) minmax(0,1fr);height:calc(100% - 68px)}
+#left{overflow:auto;border-right:1px solid var(--line);padding:4px 20px 60px}
+#left nav{position:sticky;top:-4px;background:#fff;z-index:2;border-bottom:1px solid var(--line);padding-top:4px}
+#right{overflow:auto;background:var(--wash);padding:14px 20px 50px}
+#tabB{display:none}
+h2{font-size:22px;line-height:1.2;color:var(--red);margin:32px 0 2px}
+.hint{color:var(--soft);font-size:15px;margin:2px 0 10px}
+label{display:block;font-weight:500;margin:12px 0 0}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid #948b83;border-radius:6px;background:#fff;font-weight:400}
+textarea{min-height:84px;resize:vertical;display:block}
+.list{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none;counter-reset:n}
+.list li{display:grid;grid-template-columns:26px 1fr;align-items:center;counter-increment:n}
+.list li::before{content:counter(n);color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.calc{background:var(--ink);color:#fff;border-radius:8px;padding:14px 16px;margin:16px 0}
+.calc b{display:block;font-size:24px;line-height:1.2}.calc small{font-size:14px;color:#ddd6cf}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar select{width:auto;max-width:100%}
+.bar label{margin:0;display:flex;align-items:center;gap:8px;min-height:44px}
+.bar input[type=checkbox]{width:20px;min-height:20px}
+#sel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:66px;margin:12px 0 0}
+#sel p{margin:8px 4px;color:var(--soft)}
+#sel textarea{flex-basis:100%}
+#sel input[type=range]{width:110px;padding:0;border:0}
+#stage{display:block;width:100%;margin:auto;box-shadow:0 2px 14px #0003;touch-action:pan-y;outline-offset:4px}
+.wk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.wk div{display:flex;gap:6px;align-items:center}.wk div button{width:44px;padding:0;font-size:22px}
+.wk output{min-width:58px;text-align:center;font-weight:600}
+.wk i{grid-column:1/-1;height:10px;background:#e6e0d9;border-radius:5px;overflow:hidden}.wk i b{display:block;height:100%;background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+footer{color:var(--soft);font-size:15px;margin-top:26px}
+[hidden]{display:none!important}
+#print{display:none}
+@media(max-width:940px){
+ html,body,main{height:auto}main{display:block}#left,#right{overflow:visible;border:0;padding-inline:16px}
+ header{padding:10px 16px}#tabB{display:block}
+ #left nav{top:0}
+ body[data-view=board] #plan,body[data-view=board] #week,body:not([data-view=board]) #right{display:none}
+ body[data-view=board] #left{padding-bottom:0}
+}
+@media print{
+ @page{margin:10mm}@page wide{size:landscape;margin:7mm}
+ html,body{height:auto}header,main{display:none!important}#print{display:block;font-size:11.5pt}
+ #print figure{page:wide;margin:0;text-align:center;break-after:page}#print img{max-width:100%;max-height:185mm}
+ #print h2{font-size:14pt;margin:12pt 0 2pt;break-after:avoid}#print p,#print ol{margin:2pt 0}
+}
+</style>
+</head>
+<body data-view="plan">
+<header>
+ <h1>Vision board</h1><span id="status" role="status">Loading</span>
+ <button id="save" class="main">Save image</button><button id="prt">Print</button>
+ <button id="bak">Back up</button><button id="res">Restore</button>
+</header>
+<main>
+ <section id="left">
+  <nav role="tablist"><button role="tab" id="tabP" data-v="plan">My plan</button><button role="tab" id="tabW" data-v="week">This week</button><button role="tab" id="tabB" data-v="board">Board</button></nav>
+  <div id="plan"></div>
+  <div id="week"></div>
+ </section>
+ <section id="right">
+  <div class="bar">
+   <button id="addP" class="main">Add photos</button><button id="addN">Add text</button>
+   <select id="addC" aria-label="Add a plan card"></select>
+   <select id="layout" aria-label="Layout"><option value="">Change layout</option><option value="wide">Plan and photos, wide</option><option value="photo">Mostly photos, wide</option><option value="phone">Phone wallpaper</option></select>
+   <select id="theme" aria-label="Colors"></select>
+   <button id="undo">Undo</button>
+   <label><input type="checkbox" id="hide">Hide dollar amounts</label>
+  </div>
+  <canvas id="stage" tabindex="0" role="img" aria-label="Your vision board. Everything written on it can be edited in My plan."></canvas>
+  <div id="sel" class="bar"></div>
+  <footer>For internal use only. Your plan and photos are saved in this browser on this device and are not uploaded anywhere. Clearing browser data erases them, so use Back up to keep a copy or move to another device. <button id="wipe">Start over</button></footer>
+ </section>
+</main>
+<div id="print"></div>
+<input type="file" id="fP" accept="image/*" multiple hidden><input type="file" id="fB" accept=".json,application/json" hidden>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isFinite(n)?n:0};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+
+// ---------- the nine sections of the business plan outline ----------
+const PLAN=[
+ {h:'About me',f:[['name','Name','text','two'],['year','Board year','text','two'],['word','My word for the year','text','','One word to come back to: Discipline, Freedom, Build']]},
+ {h:'1. Introduction',hint:'Talk about your business and how you feel at this point.',f:[['intro','','area','','I am excited because…']]},
+ {h:'2. Affirmations',hint:'Positive self-talk about the person you are becoming. Write it as if it is already true.',list:['affirm',10,['I follow through on what I say I will do','I am a leader people trust','I help families every week']]},
+ {h:'3. Top 10 reasons I joined RFM',hint:'Non-monetary. Be specific: names, places and moments work better than general words.',list:['reasons',10,['Retire early','Retire my parents','Help families','My kids’ schooling','Leave a legacy']]},
+ {h:'4. Goals and action items',f:[['short','Short-term goals','area','','The next 90 days'],['long','Long-term goals','area','','One to five years'],['ftDate','Field trainer by','date','two'],['smdDate','SMD by','date','two'],['fullDate','Full time by','date','two'],['income','Desired monthly income','num','two','5000'],['curInc','Current full-time monthly income','num','two','5000'],['prod','Monthly production / business revenue','num','two','15000'],['pts','Average points per sale','num','two'],['pct','My contract level %','num','two'],['recruits','Recruits per month','num','two','3']],calc:1},
+ {h:'5. Personal business expansion goals',f:[['contacts','New contacts each week','num','two'],['prospects','New prospects each week','num','two'],['appts','Appointments each week','num','two'],['clients','New clients each week','num','two'],['partners','Business partners each week','num','two'],['partnersM','Business partners each month','num','two'],['tenDate','I will get 10 in a month by','date']]},
+ {h:'6. Production goals',f:[['persProd','Personal production per month','num','two'],['agProd','Agency production per month','num','two']]},
+ {h:'7. What I need to give up',hint:'Free time, TV and time wasters, longer working hours, going out, negative associations.',list:['giveup',5,['TV on weeknights','Scrolling after 9 pm']],after:{hint:'Plan for the hard days now: what usually gets in the way, and what will you do when it does?',pairs:3}},
+ {h:'8. What I need to improve in myself',sub:[['strong','My five strong points'],['weak','Five weaknesses I am working on']]},
+ {h:'9. Closing',hint:'Your promise to yourself. Say why you are going to win.',f:[['close','','area','','I am going to win because…']]}
+];
+const WK=[['contacts','New contacts'],['prospects','New prospects'],['appts','Appointments'],['clients','New clients'],['partners','Business partners']];
+const CARDS={title:'Name and word of the year',reasons:'My reasons',affirm:'Affirmations',dates:'Goal dates',income:'Income goal',weekly:'Weekly numbers',goals:'Short and long-term goals',prodn:'Production goals',giveup:'What I am giving up',plans:'When it gets hard',strong:'Strong points',weak:'Working on',intro:'Introduction',close:'My promise'};
+// bg, sky top, sky bottom, sun, far hill, near hill, then card [fill,text] pairs
+const THEMES={Summit:['#ffffff','#ffd9a8','#fff3e2','#f59a23','#e9655a','#d8131b',['#d8131b','#fff'],['#17130f','#fff'],['#ffe3cf','#17130f'],['#f3efea','#17130f']],
+ Coast:['#ffffff','#8fd3ea','#e9f8fb','#ffd257','#3f9bb8','#0d5a78',['#0d5a78','#fff'],['#ffd257','#10303c'],['#d5eff5','#10303c'],['#f3765c','#1d0c08']],
+ Garden:['#fffdf6','#ffd3cf','#fff2e6','#f7b733','#7fae72','#2f6b46',['#2f6b46','#fff'],['#f8b8c2','#2b1a1d'],['#e3efd8','#1b2b1f'],['#f7cf6b','#2b2410']],
+ Bloom:['#fff8fb','#f9b4cf','#ffe9e0','#ff8a5c','#b765a8','#6d2a6f',['#6d2a6f','#fff'],['#ff8a5c','#2b0f12'],['#fbd7e6','#3a1236'],['#fff0c9','#3a1236']],
+ Night:['#10131f','#232a52','#7a4a78','#ffd98a','#3b3f73','#191d3a',['#2a3164','#fff'],['#ffd98a','#1a1626'],['#7a4a78','#fff'],['#1d2238','#f1ecff']]};
+const SLOTS=['Who I’m doing this for','Where I’ll travel','My home','The life I’m building','My family','My team','Giving back','Health and joy'];
+
+// ---------- layouts, on a simple grid ----------
+function layout(name){
+ const ph=name=='phone',W=ph?1080:1600,H=ph?1920:1000,C=ph?6:12,R=ph?12:8,m=28,g=20,cw=(W-2*m-(C-1)*g)/C,rh=(H-2*m-(R-1)*g)/R;
+ const L={wide:[['title',0,0,6,3,0],[0,6,0,3,3],['dates',9,0,3,3,1],[1,0,3,3,3],['reasons',3,3,4,3,2],[2,7,3,2,3],['affirm',9,3,3,3,0],['income',0,6,3,2,1],['weekly',3,6,3,2,3],[3,6,6,3,2],['close',9,6,3,2,2]],
+ photo:[[0,0,0,4,3],[1,4,0,4,2],[2,8,0,4,3],['title',4,2,4,3,0],[3,0,3,2,3],['affirm',2,3,2,3,2],['dates',8,3,2,3,1],[4,10,3,2,3],[5,0,6,4,2],['reasons',4,5,4,3,0],[6,8,6,4,2]],
+ phone:[['title',0,0,6,3,0],[0,0,3,3,3],['dates',3,3,3,3,1],['reasons',0,6,4,3,2],[1,4,6,2,3],['affirm',0,9,3,2,0],[2,3,9,3,2],['close',0,11,6,1,3]]}[name];
+ return{W,H,items:L.map(([k,c,r,cs,rs,col])=>({id:uid(),t:typeof k=='number'?'photo':'card',k:typeof k=='number'?undefined:k,cap:SLOTS[k],col:col||0,x:m+c*(cw+g),y:m+r*(rh+g),w:cs*cw+(cs-1)*g,h:rs*rh+(rs-1)*g,r:0}))};
+}
+const fresh=()=>({v:1,theme:'Summit',hide:false,weeks:{},p:{year:String(new Date().getMonth()>8?new Date().getFullYear()+1:new Date().getFullYear()),pts:'5000',pct:'35',affirm:[],reasons:[],giveup:[],strong:[],weak:[],plans:[]},b:layout('wide')});
+let S=fresh(),photos={},imgs={},sel=null,undo=[],db=null,replaceId=null;
+
+// ---------- saving on this device ----------
+const idb=(mode,fn)=>new Promise((ok,no)=>{if(!db)return no(Error('no storage'));const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)});
+const openDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('vision-board',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const status=(t,bad)=>{$('#status').textContent=t;$('#status').className=bad?'bad':''};
+let timer;
+function changed(){status('Saving');clearTimeout(timer);timer=setTimeout(flush,350);draw()}
+async function flush(){clearTimeout(timer);timer=0;try{await idb('readwrite',s=>s.put(JSON.stringify(S),'state'));status('Saved on this device')}catch(e){status('Not saving in this browser. Use Back up.',1)}}
+addEventListener('visibilitychange',()=>{if(document.hidden&&timer)flush()});
+function snap(){undo.push(JSON.stringify(S.b));if(undo.length>60)undo.shift();$('#undo').disabled=false}
+const loadImg=(id,src)=>new Promise(ok=>{const i=new Image;i.onload=()=>{imgs[id]=i;ok(1)};i.onerror=()=>ok(0);i.src=src});
+async function putPhoto(id,src){photos[id]=src;await loadImg(id,src);try{await idb('readwrite',s=>s.put(src,'photo:'+id))}catch(e){status('This photo could not be saved. Use Back up.',1)}}
+
+// ---------- plan form ----------
+const get=k=>S.p[k]??'';
+function field([k,l,t,two,ph]){const a=`id="f-${k}" data-k="${k}" placeholder="${esc(ph||'')}"`,lab=l||'Write it here';
+ return `<label${two?'':' style="grid-column:1/-1"'}>${lab}${t=='area'?`<textarea ${a}>${esc(get(k))}</textarea>`:`<input ${a} type="${t=='date'?'date':'text'}"${t=='num'?' inputmode="decimal"':''} value="${esc(get(k))}">`}</label>`}
+const list=(k,n,ph=[],lab='')=>`<ul class="list">${Array.from({length:n},(_,i)=>`<li><input id="f-${k}-${i}" data-k="${k}" data-i="${i}" aria-label="${esc(lab||k)} ${i+1}" value="${esc((S.p[k]||[])[i])}" placeholder="${esc(ph[i]||'')}"></li>`).join('')}</ul>`;
+function form(){
+ $('#plan').innerHTML=PLAN.map(s=>`<h2>${s.h}</h2>${s.hint?`<p class="hint">${s.hint}</p>`:''}${s.f?`<div class="two">${s.f.map(field).join('')}</div>`:''}${s.calc?'<div class="calc" id="calc" aria-live="polite"></div>':''}${s.list?list(s.list[0],s.list[1],s.list[2],s.h):''}${(s.sub||[]).map(([k,l])=>`<label>${l}</label>${list(k,5,[],l)}`).join('')}${s.after?`<p class="hint">${s.after.hint}</p>`+Array.from({length:s.after.pairs},(_,i)=>`<div class="two"><label>When this happens<input id="f-w${i}" data-pair="${i}" data-s="0" value="${esc(S.p.plans?.[i]?.[0])}" placeholder="${i?'':'An appointment cancels'}"></label><label>I will<input id="f-t${i}" data-pair="${i}" data-s="1" value="${esc(S.p.plans?.[i]?.[1])}" placeholder="${i?'':'Call three people that same hour'}"></label></div>`).join(''):''}`).join('');
+ calc();
+}
+function math(){const goal=num(get('income'))||num(get('curInc')),per=num(get('pts'))*num(get('pct'))/100;const n=goal&&per?Math.ceil(goal/per-1e-9):0;return{goal,per,n,tot:n*per}}
+function calc(){const m=math(),r=num(get('recruits')),c=num(get('curInc'));
+ $('#calc').innerHTML=m.n?`<b>${m.n} ${m.n==1?'sale':'sales'} a month${r?` and ${r} ${r==1?'recruit':'recruits'}`:''}</b>${m.n} × ${num(get('pts')).toLocaleString()} points × ${num(get('pct'))}% = ${money(m.tot)}, for a goal of ${money(m.goal)}.${c&&m.goal!=c?` ${m.tot>=c?'That covers':'That does not yet cover'} your current ${money(c)}.`:''}<br><small>Planning math from your own numbers. Not a promise of income. Check your actual contract level.</small>`:'<b>How many sales will it take?</b>Enter your desired monthly income to see it here.<br><small>The outline’s example: 3 sales × 5,000 points × 35% = $5,250.</small>'}
+$('#plan').addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
+ if(d.pair){S.p.plans=S.p.plans||[];const q=S.p.plans[d.pair]=S.p.plans[d.pair]||['',''];q[d.s]=v}
+ else if(d.i){(S.p[d.k]=S.p[d.k]||[])[d.i]=v}else if(d.k)S.p[d.k]=v;
+ calc();week();changed()});
+
+// ---------- weekly check-in ----------
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=()=>{const d=new Date;d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const nice=(s,y=1)=>day(s)?.toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})})||'';
+function week(){const k=monday(),w=S.weeks[k]||{},old=Object.keys(S.weeks).filter(x=>x!=k&&day(x)).sort().reverse().slice(0,12);
+ $('#week').innerHTML=`<h2>Week of ${nice(k,0)}</h2><p class="hint">Count what you did, not just what you want. Goals come from section 5 of your plan, and a new week starts every Monday.</p>`+WK.map(([f,l])=>{const a=num(w[f]),g=num(get(f));return `<div class="wk"><span>${l}</span><div><button data-w="${f}" data-d="-1" aria-label="One less: ${l}">−</button><output>${a}${g?' / '+g:''}</output><button data-w="${f}" data-d="1" aria-label="One more: ${l}">+</button></div><i><b style="width:${g?Math.min(100,a/g*100):0}%"></b></i></div>`}).join('')+`<label>One win this week<input id="w-win" data-n="win" value="${esc(w.win)}"></label><label>My next step<input id="w-next" data-n="next" value="${esc(w.next)}"></label>`+(old.length?`<h2>Past weeks</h2><table><tr><th>Week</th><th>Cont.</th><th>Prosp.</th><th>Appts</th><th>Clients</th><th>Partn.</th></tr>${old.map(o=>`<tr><td>${nice(o,0)}</td>${WK.map(([f])=>`<td>${num(S.weeks[o][f])}</td>`).join('')}</tr>`).join('')}</table>`:'')}
+$('#week').addEventListener('click',e=>{const d=e.target.dataset;if(!d.w)return;const k=monday(),w=S.weeks[k]=S.weeks[k]||{};w[d.w]=Math.max(0,num(w[d.w])+ +d.d);week();document.querySelector(`[data-w=${d.w}][data-d="${d.d}"]`).focus();changed()});
+$('#week').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){const k=monday();(S.weeks[k]=S.weeks[k]||{})[n]=e.target.value;changed()}});
+
+// ---------- drawing the board ----------
+const cv=$('#stage'),FF='Jost,"Century Gothic",sans-serif';
+function wrap(c,text,w){const out=[];for(const para of String(text).split('\n')){let line='';for(let word of para.split(/\s+/)){const t=line?line+' '+word:word;if(c.measureText(t).width<=w){line=t;continue}
+  if(line)out.push(line);while(c.measureText(word).width>w&&word.length>1){let n=word.length;while(n>1&&c.measureText(word.slice(0,n)).width>w)n--;out.push(word.slice(0,n));word=word.slice(n)}line=word}out.push(line)}return out}
+// blocks: {t,s:size multiplier,b:weight,g:gap before,o:opacity}; shrinks until everything fits
+function flow(c,bl,x,y,w,h,max,color,mid){let s=max,rows,tot;
+ for(;;s*=.94){rows=[];tot=0;let wide=0;for(const b of bl){const z=s*(b.s||1);c.font=`${b.b||500} ${z}px ${FF}`;wide=wide||String(b.t).split(/\s+/).some(q=>c.measureText(q).width>w);const g=rows.length?(b.g||0)*s:0;tot+=g;wrap(c,b.t,w).forEach((l,i)=>{rows.push({l,z,b,y:tot});tot+=z*1.2})}if((tot<=h&&!wide)||s<12)break}
+ c.fillStyle=color;c.textBaseline='top';c.textAlign='left';const oy=mid?Math.max(0,(h-tot)/2):0;
+ for(const r of rows){if(r.y+r.z*1.2>h+2)break;c.globalAlpha=r.b.o||1;c.font=`${r.b.b||500} ${r.z}px ${FF}`;c.fillText(r.l,x,y+oy+r.y+r.z*.1)}c.globalAlpha=1}
+function scene(c,w,h,T){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,T[1]);g.addColorStop(1,T[2]);c.fillStyle=g;c.fillRect(0,0,w,h);
+ const r=Math.min(w,h)*.27,sx=w*.76,sy=h*.4;c.fillStyle=T[3];c.globalAlpha=.25;c.beginPath();c.arc(sx,sy,r*1.4,0,7);c.fill();c.globalAlpha=1;c.beginPath();c.arc(sx,sy,r,0,7);c.fill();
+ const ridge=(pts,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(0,h);pts.forEach(([a,b])=>c.lineTo(a*w,b*h));c.lineTo(w,h);c.fill()};
+ ridge([[0,.86],[.2,.68],[.32,.76],[.5,.55],[.62,.7],[.74,.6],[1,.84]],T[4]);
+ ridge([[.36,1],[.6,.74],[.67,.82],[.84,.5],[1,.72]],T[5]);
+ c.fillStyle='#fff';c.globalAlpha=.88;c.beginPath();[[.84,.5],[.789,.596],[.815,.585],[.84,.63],[.87,.59],[.906,.591]].forEach(([a,b])=>c.lineTo(a*w,b*h));c.fill();c.globalAlpha=1}
+const L=k=>(S.p[k]||[]).filter(x=>x&&x.trim());
+function blocks(k){
+ const bul=(a,e)=>a.length?a.map(t=>({t,g:a.length>6?.1:.28})):[{t:e,o:.75}],H=t=>({t,s:1.25,b:700});
+ if(k=='reasons')return[H('Why I’m here'),...bul(L(k).map((t,i)=>`${i+1}. ${t}`),'Your reasons from section 3 appear here.')];
+ if(k=='affirm')return[...bul(L(k),'I am becoming… Your affirmations from section 2 appear here.').map(b=>({...b,b:600,g:.5}))];
+ if(k=='dates'){const now=day(iso(new Date)),a=[['ftDate','Field trainer'],['tenDate','10 in a month'],['fullDate','Full time'],['smdDate','SMD']].filter(([f])=>day(get(f))).sort((x,y)=>get(x[0])<get(y[0])?-1:1);
+  return[H('My dates'),...(a.length?a.flatMap(([f,l])=>{const n=Math.round((day(get(f))-now)/864e5);return[{t:l,b:700,g:.45},{t:`${nice(get(f))}${n>0?`, ${n} day${n==1?'':'s'} to go`:n==0?', today':''}`,s:.82}]}):[{t:'Field trainer, SMD and full time: set your dates in section 4.',o:.8}])]}
+ if(k=='income'){const m=math(),r=num(get('recruits'));if(!m.n)return[H('Monthly goal'),{t:'Set your income goal in section 4.',o:.8}];const how=`${m.n} ${m.n==1?'sale':'sales'}${r?` and ${r} ${r==1?'recruit':'recruits'}`:''}`;return S.hide?[{t:'Every month',b:600},{t:how,s:1.8,b:700}]:[{t:'My monthly goal',b:600},{t:money(m.goal),s:2.5,b:700},{t:how+' a month',s:1.05}]}
+ if(k=='weekly'){const a=WK.filter(([f])=>num(get(f)));return[H('Every week I will reach'),...(a.length?a.map(([f,l])=>({t:`${num(get(f))}  ${num(get(f))==1?l.toLowerCase().replace(/s$/,''):l.toLowerCase()}`,g:.15,b:600})):[{t:'Your weekly numbers from section 5 appear here.',o:.8}])]}
+ if(k=='goals')return[H('Short term'),{t:get('short')||'Section 4',g:.2},{...H('Long term'),g:.6},{t:get('long')||'Section 4',g:.2}];
+ if(k=='prodn')return[H('Production each month'),{t:'Personal: '+(num(get('persProd'))?num(get('persProd')).toLocaleString():'section 6'),g:.3},{t:'Agency: '+(num(get('agProd'))?num(get('agProd')).toLocaleString():'section 6'),g:.3}];
+ if(k=='giveup')return[H('I’m giving up'),...bul(L(k),'Section 7')];
+ if(k=='plans')return[H('When it gets hard'),...bul((S.p.plans||[]).filter(q=>q&&(q[0]||q[1])).map(q=>`When ${q[0]||'…'}, I will ${q[1]||'…'}`),'Section 7')];
+ if(k=='strong')return[H('My strengths'),...bul(L(k),'Section 8')];
+ if(k=='weak')return[H('I’m working on'),...bul(L(k),'Section 8')];
+ if(k=='intro')return[{t:get('intro')||'Your introduction from section 1 appears here.'}];
+ return[{t:get('close')||'I am going to win because… Your closing from section 9 appears here.',b:600}]}
+function item(c,it,T,out){const{w,h}=it,rr=()=>{c.beginPath();c.roundRect?c.roundRect(0,0,w,h,10):c.rect(0,0,w,h)};
+ rr();c.save();c.clip();const pal=T.slice(6)[(it.col||0)%4],pad=Math.min(30,w*.09,h*.13);
+ if(it.t=='photo'){const im=imgs[it.ph];
+  if(im){const z=it.z||1,s=Math.max(w/im.width,h/im.height)*z,dw=im.width*s,dh=im.height*s;c.drawImage(im,-(dw-w)*(it.fx??.5),-(dh-h)*(it.fy??.4),dw,dh)}
+  else{c.fillStyle=T[2];c.fillRect(0,0,w,h);c.fillStyle=T[1];c.fillRect(0,h*.62,w,h*.38);if(!out){const p=T[0]=='#10131f'?'#fff':'#17130f';c.strokeStyle=p;c.lineWidth=5;c.beginPath();c.moveTo(w/2-22,h*.32);c.lineTo(w/2+22,h*.32);c.moveTo(w/2,h*.32-22);c.lineTo(w/2,h*.32+22);c.stroke();flow(c,[{t:it.cap||'Add a photo',b:600}],pad,h*.64,w-2*pad,h*.34,30,p,1)}}}
+ else if(it.k=='title'){scene(c,w,h,T);const col=T[0]=='#10131f'?'#fff':'#17130f';flow(c,[{t:get('name')?get('name'):'My vision',s:.5,b:600},{t:get('word')||'Your word',b:700},{t:get('year'),s:.5,b:600}],pad,pad,w*.6,h*.62,Math.min(130,h*.3),col)}
+ else{c.fillStyle=pal[0];c.fillRect(0,0,w,h);flow(c,it.t=='note'?[{t:it.text||'Type your text below the board',b:600}]:blocks(it.k),pad,pad,w-2*pad,h-2*pad,it.t=='note'?64:it.k=='close'||it.k=='affirm'?40:32,pal[1],['close','intro','affirm','income'].includes(it.k)||it.t=='note')}
+ c.restore()}
+function paint(canvas,scale,out){const{W,H,items}=S.b,c=canvas.getContext('2d'),T=THEMES[S.theme]||THEMES.Summit;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingQuality='high';c.fillStyle=T[0];c.fillRect(0,0,W,H);
+ for(const it of items){c.save();c.translate(it.x+it.w/2,it.y+it.h/2);c.rotate(it.r*Math.PI/180);c.translate(-it.w/2,-it.h/2);item(c,it,T,out);
+  if(!out&&it.id==sel){const u=W/(cv.clientWidth||W);c.strokeStyle='#1769d2';c.lineWidth=3*u;c.strokeRect(0,0,it.w,it.h);c.fillStyle='#fff';c.beginPath();c.arc(it.w,it.h,11*u,0,7);c.fill();c.stroke()}c.restore()}}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;cv.style.maxWidth=S.b.H>S.b.W?'520px':'none';paint(cv,Math.min(2,Math.max(.6,(cv.clientWidth||800)*(devicePixelRatio||1)/S.b.W)))})}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+
+// ---------- moving things around ----------
+const cur=()=>S.b.items.find(i=>i.id==sel);
+function pick(id){sel=id;cv.style.touchAction=id?'none':'pan-y';panel();draw()}
+const local=(it,p)=>{const a=-it.r*Math.PI/180,dx=p.x-it.x-it.w/2,dy=p.y-it.y-it.h/2;return{x:dx*Math.cos(a)-dy*Math.sin(a)+it.w/2,y:dx*Math.sin(a)+dy*Math.cos(a)+it.h/2}};
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*S.b.W/r.width,y:(e.clientY-r.top)*S.b.H/r.height}};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const p=pos(e),u=S.b.W/cv.clientWidth,c=cur();
+ if(c){const l=local(c,p);if(Math.hypot(l.x-c.w,l.y-c.h)<24*u){drag={m:'size',p,o:{...c}};cv.setPointerCapture(e.pointerId);return}}
+ const hit=[...S.b.items].reverse().find(i=>{const l=local(i,p);return l.x>=0&&l.y>=0&&l.x<=i.w&&l.y<=i.h}),was=sel;
+ if(e.pointerType=='touch'&&hit&&hit.id!=was){drag={m:'tap',id:hit.id,p};return}
+ pick(hit?hit.id:null);if(hit){drag={m:'move',p,o:{...hit},tap:hit.t=='photo'&&!hit.ph};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!drag||drag.m=='tap')return;const p=pos(e),c=cur();if(!c)return;
+ if(!drag.on){if(Math.hypot(p.x-drag.p.x,p.y-drag.p.y)<6*S.b.W/cv.clientWidth)return;snap();drag.on=1}
+ const o=drag.o;if(drag.m=='move'){c.x=Math.max(40-c.w,Math.min(S.b.W-40,o.x+p.x-drag.p.x));c.y=Math.max(40-c.h,Math.min(S.b.H-40,o.y+p.y-drag.p.y))}
+ else{const l=local(o,p),w=Math.max(90,l.x),h=Math.max(70,l.y),a=o.r*Math.PI/180,dx=(w-o.w)/2,dy=(h-o.h)/2;const cx=o.x+o.w/2+dx*Math.cos(a)-dy*Math.sin(a),cy=o.y+o.h/2+dx*Math.sin(a)+dy*Math.cos(a);Object.assign(c,{w,h,x:cx-w/2,y:cy-h/2})}draw()});
+cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;if(d.m=='tap'){pick(d.id);const c=cur();if(c.t=='photo'&&!c.ph)choose(c.id)}else if(d.on)changed();else if(d.tap)choose(sel)});
+cv.addEventListener('pointercancel',()=>{if(drag?.on)changed();drag=null});
+cv.addEventListener('keydown',e=>{const c=cur(),a={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+ if(c&&a){e.preventDefault();snap();c.x+=a[0];c.y+=a[1];changed()}else if(c&&(e.key=='Delete'||e.key=='Backspace')){e.preventDefault();act('del')}else if(e.key=='Escape')pick(null)
+ else if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();$('#undo').click()}});
+const tell=t=>{pick(null);$('#sel').innerHTML=`<p role="alert"><b>${esc(t)}</b></p>`};
+function panel(){const c=cur(),el=$('#sel');addMenu();if(!c){el.innerHTML='<p>Tap anything on the board to move, resize, recolor or remove it.</p>';return}
+ const b=(a,l)=>`<button data-a="${a}">${l}</button>`,r=(k,l,v,lo,hi)=>`<label>${l}<input type="range" id="r-${k}" data-r="${k}" min="${lo}" max="${hi}" step=".01" value="${v}"></label>`;
+ el.innerHTML=(c.t=='note'?`<textarea id="note" aria-label="Text" placeholder="Type your text">${esc(c.text)}</textarea>`:'')+(c.t=='photo'?b('photo',c.ph?'Change photo':'Choose photo'):b('color','Change color'))+(c.t=='card'?b('edit','Edit words'):'')+b('rl','Tilt left')+b('rr','Tilt right')+b('front','Bring to front')+b('del','Remove')+(c.ph?r('z','Zoom',c.z||1,1,3)+r('fx','Left/right',c.fx??.5,0,1)+r('fy','Up/down',c.fy??.4,0,1):'')}
+const WHERE={title:'word',dates:'ftDate',income:'income',weekly:'contacts',goals:'short',prodn:'persProd',plans:'w0',intro:'intro',close:'close'};
+function act(a){const c=cur();if(!c)return;if(a=='photo')return choose(c.id);if(a=='edit'){view('plan');const f=$('#f-'+(WHERE[c.k]||c.k+'-0'));f.focus();f.scrollIntoView({block:'center'});return}
+ snap();const I=S.b.items;if(a=='color')c.col=((c.col||0)+1)%4;if(a=='rl')c.r-=2;if(a=='rr')c.r+=2;if(a=='front'){I.splice(I.indexOf(c),1);I.push(c)}if(a=='del'){I.splice(I.indexOf(c),1);pick(null)}changed()}
+$('#sel').addEventListener('click',e=>{if(e.target.dataset.a)act(e.target.dataset.a)});
+$('#sel').addEventListener('pointerdown',e=>{if(e.target.dataset.r)snap()});
+$('#sel').addEventListener('focusin',e=>{if(e.target.id=='note')snap()});
+$('#sel').addEventListener('input',e=>{const c=cur();if(!c)return;if(e.target.id=='note')c.text=e.target.value;else c[e.target.dataset.r]=+e.target.value;changed()});
+
+// ---------- photos ----------
+function choose(id){replaceId=id;$('#fP').multiple=!id;$('#fP').value='';$('#fP').click()}
+async function shrink(file){const url=URL.createObjectURL(file);try{const i=new Image;await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=url});const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}finally{URL.revokeObjectURL(url)}}
+async function add(files,into){let bad=0,first=1;for(const f of files){let src;try{src=await shrink(f)}catch(e){bad++;continue}
+  const id=uid();await putPhoto(id,src);if(first){snap();first=0}let it=into&&S.b.items.find(i=>i.id==into)||S.b.items.find(i=>i.t=='photo'&&!i.ph);
+  if(!it){const im=imgs[id],w=380,n=S.b.items.length%6;it={id:uid(),t:'photo',x:S.b.W/2-190+n*24,y:S.b.H/2-150+n*24,w,h:w*im.height/im.width,r:0};S.b.items.push(it)}
+  Object.assign(it,{ph:id,z:1,fx:.5,fy:.4});into=null;sel=it.id}
+ pick(sel);if(!first)changed();if(bad)tell(`${bad} photo${bad>1?'s':''} could not be opened. Try a JPG or PNG.`)}
+$('#fP').onchange=e=>add([...e.target.files],replaceId);
+$('#addP').onclick=()=>choose(null);
+$('#right').addEventListener('dragover',e=>e.preventDefault());
+$('#right').addEventListener('drop',e=>{e.preventDefault();const p=pos(e),t=[...S.b.items].reverse().find(i=>{const l=local(i,p);return i.t=='photo'&&l.x>=0&&l.y>=0&&l.x<=i.w&&l.y<=i.h});add([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')),t?.id)});
+
+// ---------- toolbar ----------
+function addMenu(){const have=new Set(S.b.items.map(i=>i.k));$('#addC').innerHTML='<option value="">Add plan card</option>'+Object.entries(CARDS).filter(([k])=>!have.has(k)).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}
+function place(o){snap();const it={id:uid(),x:S.b.W/2-200,y:S.b.H/2-130,w:400,h:260,r:0,col:0,...o};S.b.items.push(it);pick(it.id);changed()}
+$('#addC').onchange=e=>{if(e.target.value)place({t:'card',k:e.target.value})};
+$('#addN').onclick=()=>{place({t:'note',text:'',col:1,h:180});$('#note').focus()};
+$('#layout').onchange=e=>{const n=e.target.value;e.target.value='';if(!n)return;snap();const old=[...S.b.items,...(S.b.extra||[])].filter(i=>i.ph),b=layout(n);b.items.filter(i=>i.t=='photo').forEach(i=>{const o=old.shift();if(o)Object.assign(i,{ph:o.ph,z:o.z,fx:o.fx,fy:o.fy})});
+ b.extra=old.map(o=>({ph:o.ph,z:o.z,fx:o.fx,fy:o.fy}));S.b=b;pick(null);changed();if(old.length)tell(`${old.length} photo${old.length>1?'s do':' does'} not fit this layout. Kept for you: switch to a layout with more photo spots to see ${old.length>1?'them':'it'} again.`)};
+$('#theme').innerHTML=Object.keys(THEMES).map(t=>`<option value="${t}">${t} colors</option>`).join('');
+$('#theme').onchange=e=>{S.theme=e.target.value;changed()};
+$('#hide').onchange=e=>{S.hide=e.target.checked;changed()};
+$('#undo').onclick=()=>{if(!undo.length)return;S.b=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;pick(null);changed()};
+function view(v){if(v=='board'&&innerWidth>940)v='plan';document.body.dataset.view=v;$('#plan').hidden=v=='week';$('#week').hidden=v!='week';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));draw()}
+$('#left nav').onclick=e=>{if(e.target.dataset.v){view(e.target.dataset.v);scrollTo(0,0);$('#left').scrollTop=0}};
+
+// ---------- image, print, backup ----------
+const file=()=>(get('name')||'my').trim().toLowerCase().replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'')||'my';
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+const image=()=>new Promise(ok=>{const c=document.createElement('canvas');paint(c,2,1);c.toBlob(ok,'image/png')});
+$('#save').onclick=async()=>{const b=await image(),n=file()+'-vision-board.png',f=new File([b],n,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}download(b,n)};
+function planHtml(){const li=k=>L(k).length?`<ol>${L(k).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>—</p>';
+ return PLAN.map(s=>{let h=`<h2>${s.h}</h2>`;for(const[k,l,t]of s.f||[]){let v=get(k);if(!v&&l)continue;if(t=='date')v=nice(v);if(k=='income'||k=='curInc'){if(S.hide)continue;v=money(num(v))}h+=`<p style="white-space:pre-wrap">${l?`<b>${l}:</b> `:''}${esc(v||'—')}</p>`}
+  if(s.calc&&math().n)h+=`<p><b>To reach it:</b> ${math().n} sales a month (planning math, not a promise of income)</p>`;
+  if(s.list)h+=li(s.list[0]);if(s.after)h+=(S.p.plans||[]).filter(q=>q&&q[0]).map(q=>`<p>When ${esc(q[0])}, I will ${esc(q[1])}.</p>`).join('');for(const[k,l]of s.sub||[])h+=`<p><b>${l}</b></p>${li(k)}`;return h}).join('')}
+$('#prt').onclick=async()=>{const u=URL.createObjectURL(await image());$('#print').innerHTML=`<figure><img alt="Vision board" src="${u}"></figure>${planHtml()}<p style="text-align:center;margin-top:14pt">For internal use only</p>`;await $('#print img').decode();print()};
+$('#bak').onclick=()=>{const used=new Set([...S.b.items,...(S.b.extra||[])].map(i=>i.ph).filter(Boolean));download(new Blob([JSON.stringify({app:'vision-board',state:S,photos:Object.fromEntries(Object.entries(photos).filter(([k])=>used.has(k)))})],{type:'application/json'}),`${file()}-vision-board-backup-${iso(new Date)}.json`)};
+$('#res').onclick=()=>{$('#fB').value='';$('#fB').click()};
+const F=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;
+function clean(s){const f=fresh(),p={...f.p};for(const[k,v]of Object.entries(s.p||{}))p[k]=Array.isArray(v)?v:String(v??'');
+ for(const k of['affirm','reasons','giveup','strong','weak'])p[k]=Array.isArray(p[k])?Array.from(p[k],x=>String(x??'')):[];p.plans=Array.isArray(p.plans)?Array.from(p.plans,q=>[String(q?.[0]??''),String(q?.[1]??'')]):[];
+ const b=s.b&&Array.isArray(s.b.items)?{extra:Array.isArray(s.b.extra)?s.b.extra.filter(x=>x&&x.ph):[],W:F(s.b.W,1600),H:F(s.b.H,1000),items:s.b.items.map(i=>({...i,x:F(i.x,0),y:F(i.y,0),w:F(i.w,300),h:F(i.h,200),r:F(i.r,0),col:F(i.col,0)}))}:f.b;
+ return{v:1,theme:THEMES[s.theme]?s.theme:'Summit',hide:!!s.hide,weeks:s.weeks&&typeof s.weeks=='object'?s.weeks:{},p,b}}
+$('#fB').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!='vision-board'||!d.state)throw 0}catch(x){status('That is not a vision board backup file.',1);return}
+ if(!confirm('Replace the board on this device with the one in this file?'))return;
+ try{await idb('readwrite',s=>s.clear())}catch(x){}
+ photos={};imgs={};S=clean(d.state);undo=[];for(const[k,v]of Object.entries(d.photos||{}))if(/^data:image\/(jpeg|png|webp);/.test(v))await putPhoto(k,v);refresh();changed()};
+$('#wipe').onclick=async()=>{if(!confirm('Erase your plan, photos and weekly history from this device?'))return;try{await idb('readwrite',s=>s.clear())}catch(x){}S=fresh();photos={};imgs={};undo=[];refresh();changed()};
+function refresh(){sel=null;$('#theme').value=S.theme;$('#hide').checked=S.hide;$('#undo').disabled=!undo.length;form();week();panel();view(document.body.dataset.view)}
+
+(async()=>{let had=0,fail=0;try{db=await openDb();const s=await idb('readonly',o=>o.get('state'));if(s){S=clean(JSON.parse(s));had=1}
+  const used=new Set([...S.b.items,...(S.b.extra||[])].map(i=>i.ph).filter(Boolean)),ks=(await idb('readonly',o=>o.getAllKeys())).filter(k=>k.startsWith('photo:'));
+  for(const k of ks){const id=k.slice(6);if(!used.has(id)){await idb('readwrite',o=>o.delete(k));continue}photos[id]=await idb('readonly',o=>o.get(k));await loadImg(id,photos[id])}}catch(e){fail=1}
+ refresh();status(fail?'Not saving in this browser. Use Back up.':had?'Saved on this device':'Saves on this device as you type',fail);
+ navigator.storage?.persist?.().catch(()=>{});
+ Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 20px Jost'))).then(draw,draw)})();
+}
+</script>
+</body>
+</html>
