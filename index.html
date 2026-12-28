@@ -51,6 +51,13 @@ textarea{min-height:84px;resize:vertical;display:block}
 #sel textarea{flex-basis:100%}
 #sel input[type=range]{width:110px;padding:0;border:0}
 #stage{display:block;width:100%;margin:auto;box-shadow:0 2px 14px #0003;touch-action:pan-y;outline-offset:4px}
+#pal{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 14px 14px;margin-bottom:12px}
+#pal h3{font-size:17px;margin:12px 0 6px}#pal label{margin:0 0 8px;font-weight:400;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pickC{width:64px;height:44px;padding:3px;cursor:pointer}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.sw button{padding:6px;text-align:left;font-size:15px;line-height:1.3;border-color:var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);font-weight:700}
+.sw span{display:flex;height:30px;border-radius:3px;overflow:hidden;margin-bottom:4px;border:1px solid #0002}.sw i{flex:1}
 .wk{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .wk div{display:flex;gap:6px;align-items:center}.wk div button{width:44px;padding:0;font-size:22px}
 .wk output{min-width:58px;text-align:center;font-weight:600}
@@ -91,9 +98,14 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
    <button id="addP" class="main">Add photos</button><button id="addN">Add text</button>
    <select id="addC" aria-label="Add a plan card"></select>
    <select id="layout" aria-label="Layout"><option value="">Change layout</option><option value="wide">Plan and photos, wide</option><option value="photo">Mostly photos, wide</option><option value="phone">Phone wallpaper</option></select>
-   <select id="theme" aria-label="Colors"></select>
+   <button id="colors" aria-expanded="false" aria-controls="pal">Colors</button>
    <button id="undo">Undo</button>
    <label><input type="checkbox" id="hide">Hide dollar amounts</label>
+  </div>
+  <div id="pal" hidden>
+   <h3>Baseshop</h3><div class="sw" id="palB"></div>
+   <h3>From one color</h3><label>Pick any color, then choose a scheme made from it <input type="color" id="pickC"></label><div class="sw" id="palG"></div>
+   <h3>Ready-made</h3><div class="sw" id="palR"></div>
   </div>
   <canvas id="stage" tabindex="0" role="img" aria-label="Your vision board. Everything written on it can be edited in My plan."></canvas>
   <div id="sel" class="bar"></div>
@@ -130,6 +142,28 @@ const THEMES={Summit:['#ffffff','#ffd9a8','#fff3e2','#f59a23','#e9655a','#d8131b
  Garden:['#fffdf6','#ffd3cf','#fff2e6','#f7b733','#7fae72','#2f6b46',['#2f6b46','#fff'],['#f8b8c2','#2b1a1d'],['#e3efd8','#1b2b1f'],['#f7cf6b','#2b2410']],
  Bloom:['#fff8fb','#f9b4cf','#ffe9e0','#ff8a5c','#b765a8','#6d2a6f',['#6d2a6f','#fff'],['#ff8a5c','#2b0f12'],['#fbd7e6','#3a1236'],['#fff0c9','#3a1236']],
  Night:['#10131f','#232a52','#7a4a78','#ffd98a','#3b3f73','#191d3a',['#2a3164','#fff'],['#ffd98a','#1a1626'],['#7a4a78','#fff'],['#1d2238','#f1ecff']]};
+// colors taken from each baseshop's logo
+const SHOPS={RISE:['#fffefa','#bfe3e4','#f3fbfa','#ffffff','#6fb9be','#1a8892',['#177a83','#fff'],['#0d3f45','#fff'],['#cfeaea','#0d3036'],['#eef3f0','#0d3036']],
+ Ignite:['#1a0f0a','#5a1f0c','#b04a10','#ffc94a','#8a3510','#2b140b',['#ffb52e','#1d0f06'],['#8f2f0c','#fff'],['#3a2117','#ffe9c7'],['#ffe3a8','#2b1608']],
+ FFG:['#0b0b0d','#1c1d22','#4a4434','#f2c94c','#6b5720','#141416',['#e8b53a','#14110a'],['#1d1e23','#f7e3a5'],['#f6e7bd','#1d1608'],['#3d3115','#fff3d0']],
+ Freedom:['#ffffff','#6fc4f5','#fde8e6','#ffffff','#e08a86','#17161c',['#1668b8','#fff'],['#b23a3c','#fff'],['#d3ecfb','#0e2433'],['#fbdcd9','#2b1113']],
+ Praise:['#140a26','#2b1257','#6f3fb0','#f0cf6a','#4d2791','#1a0d33',['#4b2391','#fff'],['#f0cf6a','#1d1035'],['#2a1650','#f6e6b0'],['#e5d8f8','#22113f']],
+ Diverge:['#eeeded','#e3c3fb','#d5f4fb','#ede118','#8038f2','#3c62f1',['#8038f2','#fff'],['#040404','#fff'],['#13c5e6','#04202a'],['#f3c4fc','#2c0a38']]};
+// ---------- schemes generated from one color (OKLCH, so brightness stays even across hues) ----------
+const lin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4, rgb=h=>[1,3,5].map(i=>lin(parseInt(h.slice(i,i+2),16)/255));
+const lum=h=>{if(h.length==4)h='#'+[...h.slice(1)].map(x=>x+x).join('');const[r,g,b]=rgb(h);return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=h=>ratio(h,'#17130f')>=4.5?'#17130f':ratio(h,'#ffffff')>=4.5?'#ffffff':'#000000';
+function toLch(h){const[r,g,b]=rgb(h),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b),a=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;return[.2104542553*l+.793617785*m-.0040720468*s,Math.hypot(a,B),Math.atan2(B,a)*180/Math.PI]}
+function lch(L,C,H){for(;;C*=.94){const a=C*Math.cos(H*Math.PI/180),b=C*Math.sin(H*Math.PI/180),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,
+  v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(C<.002||v.every(x=>x>-.001&&x<1.001))return'#'+v.map(x=>{x=Math.min(1,Math.max(0,x));x=x<=.0031308?x*12.92:1.055*x**(1/2.4)-.055;return Math.round(x*255).toString(16).padStart(2,'0')}).join('')}}
+const KINDS={Shades:[0,0],Neighbors:[-38,38],Opposites:[0,180],'Three-way':[120,240],Soft:[-38,38],'After dark':[0,180]};
+function make(hex,kind){const[L,c,h]=toLch(hex),[d1,d2]=KINDS[kind],h1=h+d1,h2=h+d2,k=d2?Math.max(c,.09):c,on=x=>[x,inkOn(x)];
+ if(kind=='After dark')return[lch(.17,Math.min(c,.03),h),lch(.29,Math.min(c,.09),h),lch(.44,Math.min(c,.11),h),lch(.84,.12,h2),lch(.4,Math.min(c,.11),h),lch(.22,Math.min(c,.05),h),on(hex),on(lch(.84,Math.min(k,.12),h2)),on(lch(.33,Math.min(c,.08),h)),on(lch(.9,Math.min(c,.04),h))];
+ if(kind=='Soft')return['#ffffff',lch(.88,Math.min(c,.07),h1),lch(.97,Math.min(c,.02),h),lch(.86,Math.min(k,.09),h2),lch(.78,Math.min(c,.08),h),lch(.65,Math.min(c,.1),h),on(lch(.83,Math.min(c,.09),h)),on(lch(.87,Math.min(k,.08),h1)),on(lch(.9,Math.min(k,.07),h2)),on(lch(.95,Math.min(c,.02),h))];
+ return['#ffffff',lch(.86,Math.min(k,.08),h1),lch(.97,Math.min(c,.02),h1),lch(.8,Math.min(k,.15),h2),lch(.68,c*.75,h),L<.7?hex:lch(.5,c,h),on(hex),on(lch(d1?.4:.3,Math.min(k,d1?.12:.07),h1)),on(lch(d2?.8:.88,Math.min(k,d2?.12:.06),h2)),on(lch(.95,Math.min(c,.025),h))]}
+const theme=()=>S.theme=='custom'?make(S.color,S.kind):THEMES[S.theme]||SHOPS[S.theme]||THEMES.Summit;
 const SLOTS=['Who I’m doing this for','Where I’ll travel','My home','The life I’m building','My family','My team','Giving back','Health and joy'];
 
 // ---------- layouts, on a simple grid ----------
@@ -140,7 +174,7 @@ function layout(name){
  phone:[['title',0,0,6,3,0],[0,0,3,3,3],['dates',3,3,3,3,1],['reasons',0,6,4,3,2],[1,4,6,2,3],['affirm',0,9,3,2,0],[2,3,9,3,2],['close',0,11,6,1,3]]}[name];
  return{W,H,items:L.map(([k,c,r,cs,rs,col])=>({id:uid(),t:typeof k=='number'?'photo':'card',k:typeof k=='number'?undefined:k,cap:SLOTS[k],col:col||0,x:m+c*(cw+g),y:m+r*(rh+g),w:cs*cw+(cs-1)*g,h:rs*rh+(rs-1)*g,r:0}))};
 }
-const fresh=()=>({v:1,theme:'Summit',hide:false,weeks:{},p:{year:String(new Date().getMonth()>8?new Date().getFullYear()+1:new Date().getFullYear()),pts:'5000',pct:'35',affirm:[],reasons:[],giveup:[],strong:[],weak:[],plans:[]},b:layout('wide')});
+const fresh=()=>({v:1,theme:'Summit',color:'#1a8892',kind:'Shades',hide:false,weeks:{},p:{year:String(new Date().getMonth()>8?new Date().getFullYear()+1:new Date().getFullYear()),pts:'5000',pct:'35',affirm:[],reasons:[],giveup:[],strong:[],weak:[],plans:[]},b:layout('wide')});
 let S=fresh(),photos={},imgs={},sel=null,undo=[],db=null,replaceId=null;
 
 // ---------- saving on this device ----------
@@ -218,11 +252,11 @@ function item(c,it,T,out){const{w,h}=it,rr=()=>{c.beginPath();c.roundRect?c.roun
  rr();c.save();c.clip();const pal=T.slice(6)[(it.col||0)%4],pad=Math.min(30,w*.09,h*.13);
  if(it.t=='photo'){const im=imgs[it.ph];
   if(im){const z=it.z||1,s=Math.max(w/im.width,h/im.height)*z,dw=im.width*s,dh=im.height*s;c.drawImage(im,-(dw-w)*(it.fx??.5),-(dh-h)*(it.fy??.4),dw,dh)}
-  else{c.fillStyle=T[2];c.fillRect(0,0,w,h);c.fillStyle=T[1];c.fillRect(0,h*.62,w,h*.38);if(!out){const p=T[0]=='#10131f'?'#fff':'#17130f';c.strokeStyle=p;c.lineWidth=5;c.beginPath();c.moveTo(w/2-22,h*.32);c.lineTo(w/2+22,h*.32);c.moveTo(w/2,h*.32-22);c.lineTo(w/2,h*.32+22);c.stroke();flow(c,[{t:it.cap||'Add a photo',b:600}],pad,h*.64,w-2*pad,h*.34,30,p,1)}}}
- else if(it.k=='title'){scene(c,w,h,T);const col=T[0]=='#10131f'?'#fff':'#17130f';flow(c,[{t:get('name')?get('name'):'My vision',s:.5,b:600},{t:get('word')||'Your word',b:700},{t:get('year'),s:.5,b:600}],pad,pad,w*.6,h*.62,Math.min(130,h*.3),col)}
+  else{c.fillStyle=T[2];c.fillRect(0,0,w,h);c.fillStyle=T[1];c.fillRect(0,h*.62,w,h*.38);if(!out){const p=inkOn(T[1]);c.strokeStyle=inkOn(T[2]);c.lineWidth=5;c.beginPath();c.moveTo(w/2-22,h*.32);c.lineTo(w/2+22,h*.32);c.moveTo(w/2,h*.32-22);c.lineTo(w/2,h*.32+22);c.stroke();flow(c,[{t:it.cap||'Add a photo',b:600}],pad,h*.64,w-2*pad,h*.34,30,p,1)}}}
+ else if(it.k=='title'){scene(c,w,h,T);const col=inkOn(T[1]);flow(c,[{t:get('name')?get('name'):'My vision',s:.5,b:600},{t:get('word')||'Your word',b:700},{t:get('year'),s:.5,b:600}],pad,pad,Math.max(w*.35,Math.min(w*.6,w*.76-Math.min(w,h)*.27-pad*1.3)),h*.62,Math.min(130,h*.3),col)}
  else{c.fillStyle=pal[0];c.fillRect(0,0,w,h);flow(c,it.t=='note'?[{t:it.text||'Type your text below the board',b:600}]:blocks(it.k),pad,pad,w-2*pad,h-2*pad,it.t=='note'?64:it.k=='close'||it.k=='affirm'?40:32,pal[1],['close','intro','affirm','income'].includes(it.k)||it.t=='note')}
  c.restore()}
-function paint(canvas,scale,out){const{W,H,items}=S.b,c=canvas.getContext('2d'),T=THEMES[S.theme]||THEMES.Summit;canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingQuality='high';c.fillStyle=T[0];c.fillRect(0,0,W,H);
+function paint(canvas,scale,out){const{W,H,items}=S.b,c=canvas.getContext('2d'),T=theme();canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingQuality='high';c.fillStyle=T[0];c.fillRect(0,0,W,H);
  for(const it of items){c.save();c.translate(it.x+it.w/2,it.y+it.h/2);c.rotate(it.r*Math.PI/180);c.translate(-it.w/2,-it.h/2);item(c,it,T,out);
   if(!out&&it.id==sel){const u=W/(cv.clientWidth||W);c.strokeStyle='#1769d2';c.lineWidth=3*u;c.strokeRect(0,0,it.w,it.h);c.fillStyle='#fff';c.beginPath();c.arc(it.w,it.h,11*u,0,7);c.fill();c.stroke()}c.restore()}}
 let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;cv.style.maxWidth=S.b.H>S.b.W?'520px':'none';paint(cv,Math.min(2,Math.max(.6,(cv.clientWidth||800)*(devicePixelRatio||1)/S.b.W)))})}
@@ -280,8 +314,12 @@ $('#addC').onchange=e=>{if(e.target.value)place({t:'card',k:e.target.value})};
 $('#addN').onclick=()=>{place({t:'note',text:'',col:1,h:180});$('#note').focus()};
 $('#layout').onchange=e=>{const n=e.target.value;e.target.value='';if(!n)return;snap();const old=[...S.b.items,...(S.b.extra||[])].filter(i=>i.ph),b=layout(n);b.items.filter(i=>i.t=='photo').forEach(i=>{const o=old.shift();if(o)Object.assign(i,{ph:o.ph,z:o.z,fx:o.fx,fy:o.fy})});
  b.extra=old.map(o=>({ph:o.ph,z:o.z,fx:o.fx,fy:o.fy}));S.b=b;pick(null);changed();if(old.length)tell(`${old.length} photo${old.length>1?'s do':' does'} not fit this layout. Kept for you: switch to a layout with more photo spots to see ${old.length>1?'them':'it'} again.`)};
-$('#theme').innerHTML=Object.keys(THEMES).map(t=>`<option value="${t}">${t} colors</option>`).join('');
-$('#theme').onchange=e=>{S.theme=e.target.value;changed()};
+const chip=(T,l,on,d)=>`<button ${d} aria-pressed="${on}"><span>${[T[6][0],T[7][0],T[8][0],T[9][0],T[3]].map(x=>`<i style="background:${x}"></i>`).join('')}</span>${l}</button>`;
+function palette(){const row=o=>Object.entries(o).map(([k,T])=>chip(T,k,S.theme==k,`data-t="${k}"`)).join('');$('#palB').innerHTML=row(SHOPS);$('#palR').innerHTML=row(THEMES);$('#pickC').value=S.color;
+ $('#palG').innerHTML=Object.keys(KINDS).map(k=>chip(make(S.color,k),k,S.theme=='custom'&&S.kind==k,`data-g="${k}"`)).join('')}
+$('#colors').onclick=()=>{const o=$('#pal').hidden;$('#pal').hidden=!o;$('#colors').setAttribute('aria-expanded',o)};
+$('#pal').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.t)S.theme=d.t;else{S.theme='custom';S.kind=d.g}palette();$(d.t?`[data-t="${d.t}"]`:`[data-g="${d.g}"]`).focus({preventScroll:true});changed()};
+$('#pickC').oninput=e=>{S.color=e.target.value;S.theme='custom';palette();changed()};
 $('#hide').onchange=e=>{S.hide=e.target.checked;changed()};
 $('#undo').onclick=()=>{if(!undo.length)return;S.b=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;pick(null);changed()};
 function view(v){if(v=='board'&&innerWidth>940)v='plan';document.body.dataset.view=v;$('#plan').hidden=v=='week';$('#week').hidden=v!='week';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));draw()}
@@ -303,13 +341,13 @@ const F=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;
 function clean(s){const f=fresh(),p={...f.p};for(const[k,v]of Object.entries(s.p||{}))p[k]=Array.isArray(v)?v:String(v??'');
  for(const k of['affirm','reasons','giveup','strong','weak'])p[k]=Array.isArray(p[k])?Array.from(p[k],x=>String(x??'')):[];p.plans=Array.isArray(p.plans)?Array.from(p.plans,q=>[String(q?.[0]??''),String(q?.[1]??'')]):[];
  const b=s.b&&Array.isArray(s.b.items)?{extra:Array.isArray(s.b.extra)?s.b.extra.filter(x=>x&&x.ph):[],W:F(s.b.W,1600),H:F(s.b.H,1000),items:s.b.items.map(i=>({...i,x:F(i.x,0),y:F(i.y,0),w:F(i.w,300),h:F(i.h,200),r:F(i.r,0),col:F(i.col,0)}))}:f.b;
- return{v:1,theme:THEMES[s.theme]?s.theme:'Summit',hide:!!s.hide,weeks:s.weeks&&typeof s.weeks=='object'?s.weeks:{},p,b}}
+ return{v:1,theme:s.theme=='custom'||Object.hasOwn(THEMES,s.theme)||Object.hasOwn(SHOPS,s.theme)?s.theme:'Summit',color:/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#1a8892',kind:Object.hasOwn(KINDS,s.kind)?s.kind:'Shades',hide:!!s.hide,weeks:s.weeks&&typeof s.weeks=='object'?s.weeks:{},p,b}}
 $('#fB').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!='vision-board'||!d.state)throw 0}catch(x){status('That is not a vision board backup file.',1);return}
  if(!confirm('Replace the board on this device with the one in this file?'))return;
  try{await idb('readwrite',s=>s.clear())}catch(x){}
  photos={};imgs={};S=clean(d.state);undo=[];for(const[k,v]of Object.entries(d.photos||{}))if(/^data:image\/(jpeg|png|webp);/.test(v))await putPhoto(k,v);refresh();changed()};
 $('#wipe').onclick=async()=>{if(!confirm('Erase your plan, photos and weekly history from this device?'))return;try{await idb('readwrite',s=>s.clear())}catch(x){}S=fresh();photos={};imgs={};undo=[];refresh();changed()};
-function refresh(){sel=null;$('#theme').value=S.theme;$('#hide').checked=S.hide;$('#undo').disabled=!undo.length;form();week();panel();view(document.body.dataset.view)}
+function refresh(){sel=null;palette();$('#hide').checked=S.hide;$('#undo').disabled=!undo.length;form();week();panel();view(document.body.dataset.view)}
 
 (async()=>{let had=0,fail=0;try{db=await openDb();const s=await idb('readonly',o=>o.get('state'));if(s){S=clean(JSON.parse(s));had=1}
   const used=new Set([...S.b.items,...(S.b.extra||[])].map(i=>i.ph).filter(Boolean)),ks=(await idb('readonly',o=>o.getAllKeys())).filter(k=>k.startsWith('photo:'));
