@@ -53,7 +53,7 @@ textarea{min-height:84px;resize:vertical;display:block}
 #stage{display:block;width:100%;margin:auto;box-shadow:0 2px 14px #0003;touch-action:pan-y;outline-offset:4px}
 #pal{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 14px 14px;margin-bottom:12px}
 #pal h3{font-size:17px;margin:12px 0 6px}#pal label{margin:0 0 8px;font-weight:400;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#pickC{width:64px;height:44px;padding:3px;cursor:pointer}
+#pal select{width:auto}#pickC{width:64px;height:44px;padding:3px;cursor:pointer}
 .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .sw button{padding:6px;text-align:left;font-size:15px;line-height:1.3;border-color:var(--line)}
 .sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);font-weight:700}
@@ -103,7 +103,7 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
    <label><input type="checkbox" id="hide">Hide dollar amounts</label>
   </div>
   <div id="pal" hidden>
-   <h3>Baseshop</h3><div class="sw" id="palB"></div>
+   <h3>RFM and baseshops</h3><label for="logo">Logo on the title card <select id="logo"></select></label><div class="sw" id="palB"></div>
    <h3>From one color</h3><label>Pick any color, then choose a scheme made from it <input type="color" id="pickC"></label><div class="sw" id="palG"></div>
    <h3>Ready-made</h3><div class="sw" id="palR"></div>
   </div>
@@ -114,6 +114,7 @@ footer{color:var(--soft);font-size:15px;margin-top:26px}
 </main>
 <div id="print"></div>
 <input type="file" id="fP" accept="image/*" multiple hidden><input type="file" id="fB" accept=".json,application/json" hidden>
+<script src="logos.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -142,9 +143,10 @@ const THEMES={Summit:['#ffffff','#ffd9a8','#fff3e2','#f59a23','#e9655a','#d8131b
  Garden:['#fffdf6','#ffd3cf','#fff2e6','#f7b733','#7fae72','#2f6b46',['#2f6b46','#fff'],['#f8b8c2','#2b1a1d'],['#e3efd8','#1b2b1f'],['#f7cf6b','#2b2410']],
  Bloom:['#fff8fb','#f9b4cf','#ffe9e0','#ff8a5c','#b765a8','#6d2a6f',['#6d2a6f','#fff'],['#ff8a5c','#2b0f12'],['#fbd7e6','#3a1236'],['#fff0c9','#3a1236']],
  Night:['#10131f','#232a52','#7a4a78','#ffd98a','#3b3f73','#191d3a',['#2a3164','#fff'],['#ffd98a','#1a1626'],['#7a4a78','#fff'],['#1d2238','#f1ecff']]};
-// colors taken from each baseshop's logo
-const SHOPS={RISE:['#fffefa','#bfe3e4','#f3fbfa','#ffffff','#6fb9be','#1a8892',['#177a83','#fff'],['#0d3f45','#fff'],['#cfeaea','#0d3036'],['#eef3f0','#0d3036']],
- Ignite:['#1a0f0a','#5a1f0c','#b04a10','#ffc94a','#8a3510','#2b140b',['#ffb52e','#1d0f06'],['#8f2f0c','#fff'],['#3a2117','#ffe9c7'],['#ffe3a8','#2b1608']],
+// colors based on the RFM and baseshop logos
+const SHOPS={RFM:['#ffffff','#efedec','#ffffff','#ff0000','#4a4543','#0d0d0d',['#e00000','#fff'],['#0d0d0d','#fff'],['#ffd9d6','#1d0505'],['#ecebea','#141414']],
+ RISE:['#fffefa','#bfe3e4','#f3fbfa','#ffffff','#6fb9be','#1a8892',['#177a83','#fff'],['#0d3f45','#fff'],['#cfeaea','#0d3036'],['#eef3f0','#0d3036']],
+ Ignite:['#1c0605','#7a0c0a','#d63c0c','#ffc233','#a81408','#2b0806',['#c8170d','#fff'],['#ffab24','#240a04'],['#5c0f0a','#ffe2b8'],['#ffd79a','#2e0b05']],
  FFG:['#0b0b0d','#1c1d22','#4a4434','#f2c94c','#6b5720','#141416',['#e8b53a','#14110a'],['#1d1e23','#f7e3a5'],['#f6e7bd','#1d1608'],['#3d3115','#fff3d0']],
  Freedom:['#ffffff','#6fc4f5','#fde8e6','#ffffff','#e08a86','#17161c',['#1668b8','#fff'],['#b23a3c','#fff'],['#d3ecfb','#0e2433'],['#fbdcd9','#2b1113']],
  Praise:['#140a26','#2b1257','#6f3fb0','#f0cf6a','#4d2791','#1a0d33',['#4b2391','#fff'],['#f0cf6a','#1d1035'],['#2a1650','#f6e6b0'],['#e5d8f8','#22113f']],
@@ -163,6 +165,13 @@ function make(hex,kind){const[L,c,h]=toLch(hex),[d1,d2]=KINDS[kind],h1=h+d1,h2=h
  if(kind=='After dark')return[lch(.17,Math.min(c,.03),h),lch(.29,Math.min(c,.09),h),lch(.44,Math.min(c,.11),h),lch(.84,.12,h2),lch(.4,Math.min(c,.11),h),lch(.22,Math.min(c,.05),h),on(hex),on(lch(.84,Math.min(k,.12),h2)),on(lch(.33,Math.min(c,.08),h)),on(lch(.9,Math.min(c,.04),h))];
  if(kind=='Soft')return['#ffffff',lch(.88,Math.min(c,.07),h1),lch(.97,Math.min(c,.02),h),lch(.86,Math.min(k,.09),h2),lch(.78,Math.min(c,.08),h),lch(.65,Math.min(c,.1),h),on(lch(.83,Math.min(c,.09),h)),on(lch(.87,Math.min(k,.08),h1)),on(lch(.9,Math.min(k,.07),h2)),on(lch(.95,Math.min(c,.02),h))];
  return['#ffffff',lch(.86,Math.min(k,.08),h1),lch(.97,Math.min(c,.02),h1),lch(.8,Math.min(k,.15),h2),lch(.68,c*.75,h),L<.7?hex:lch(.5,c,h),on(hex),on(lch(d1?.4:.3,Math.min(k,d1?.12:.07),h1)),on(lch(d2?.8:.88,Math.min(k,d2?.12:.06),h2)),on(lch(.95,Math.min(c,.025),h))]}
+const logoImg={},DISC={RFM:'#ffffff',Ignite:'#2b0806'};
+const logoName=()=>S.logo=='none'?null:S.logo!='auto'?S.logo:SHOPS[S.theme]?S.theme:null;
+// where the logo sits on the title card; the words stay to its left
+const logoSpot=(w,h)=>{const r=Math.min(w,h)*.34;return{r,x:Math.min(w*.76,w-r-14),y:Math.max(h*.42,r+10)}};
+function drawLogo(c,w,h,k){const im=logoImg[k],{r,x,y}=logoSpot(w,h);if(!im)return;c.save();c.beginPath();
+ if(k=='Diverge'){const q=r*.94;c.roundRect?c.roundRect(x-q,y-q,2*q,2*q,r*.14):c.rect(x-q,y-q,2*q,2*q);c.clip();c.drawImage(im,x-q,y-q,2*q,2*q)}
+ else{c.arc(x,y,r,0,7);c.clip();if(DISC[k]){c.fillStyle=DISC[k];c.fillRect(x-r,y-r,2*r,2*r)}const f=DISC[k]?1.84*r/Math.hypot(im.width,im.height):2*r/im.width;c.drawImage(im,x-im.width*f/2,y-im.height*f/2,im.width*f,im.height*f)}c.restore()}
 const theme=()=>S.theme=='custom'?make(S.color,S.kind):THEMES[S.theme]||SHOPS[S.theme]||THEMES.Summit;
 const SLOTS=['Who I’m doing this for','Where I’ll travel','My home','The life I’m building','My family','My team','Giving back','Health and joy'];
 
@@ -174,7 +183,7 @@ function layout(name){
  phone:[['title',0,0,6,3,0],[0,0,3,3,3],['dates',3,3,3,3,1],['reasons',0,6,4,3,2],[1,4,6,2,3],['affirm',0,9,3,2,0],[2,3,9,3,2],['close',0,11,6,1,3]]}[name];
  return{W,H,items:L.map(([k,c,r,cs,rs,col])=>({id:uid(),t:typeof k=='number'?'photo':'card',k:typeof k=='number'?undefined:k,cap:SLOTS[k],col:col||0,x:m+c*(cw+g),y:m+r*(rh+g),w:cs*cw+(cs-1)*g,h:rs*rh+(rs-1)*g,r:0}))};
 }
-const fresh=()=>({v:1,theme:'Summit',color:'#1a8892',kind:'Shades',hide:false,weeks:{},p:{year:String(new Date().getMonth()>8?new Date().getFullYear()+1:new Date().getFullYear()),pts:'5000',pct:'35',affirm:[],reasons:[],giveup:[],strong:[],weak:[],plans:[]},b:layout('wide')});
+const fresh=()=>({v:1,theme:'Summit',logo:'auto',color:'#1a8892',kind:'Shades',hide:false,weeks:{},p:{year:String(new Date().getMonth()>8?new Date().getFullYear()+1:new Date().getFullYear()),pts:'5000',pct:'35',affirm:[],reasons:[],giveup:[],strong:[],weak:[],plans:[]},b:layout('wide')});
 let S=fresh(),photos={},imgs={},sel=null,undo=[],db=null,replaceId=null;
 
 // ---------- saving on this device ----------
@@ -253,7 +262,7 @@ function item(c,it,T,out){const{w,h}=it,rr=()=>{c.beginPath();c.roundRect?c.roun
  if(it.t=='photo'){const im=imgs[it.ph];
   if(im){const z=it.z||1,s=Math.max(w/im.width,h/im.height)*z,dw=im.width*s,dh=im.height*s;c.drawImage(im,-(dw-w)*(it.fx??.5),-(dh-h)*(it.fy??.4),dw,dh)}
   else{c.fillStyle=T[2];c.fillRect(0,0,w,h);c.fillStyle=T[1];c.fillRect(0,h*.62,w,h*.38);if(!out){const p=inkOn(T[1]);c.strokeStyle=inkOn(T[2]);c.lineWidth=5;c.beginPath();c.moveTo(w/2-22,h*.32);c.lineTo(w/2+22,h*.32);c.moveTo(w/2,h*.32-22);c.lineTo(w/2,h*.32+22);c.stroke();flow(c,[{t:it.cap||'Add a photo',b:600}],pad,h*.64,w-2*pad,h*.34,30,p,1)}}}
- else if(it.k=='title'){scene(c,w,h,T);const col=inkOn(T[1]);flow(c,[{t:get('name')?get('name'):'My vision',s:.5,b:600},{t:get('word')||'Your word',b:700},{t:get('year'),s:.5,b:600}],pad,pad,Math.max(w*.35,Math.min(w*.6,w*.76-Math.min(w,h)*.27-pad*1.3)),h*.62,Math.min(130,h*.3),col)}
+ else if(it.k=='title'){scene(c,w,h,T);const col=inkOn(T[1]),lg=logoName(),sp=logoSpot(w,h);if(lg)drawLogo(c,w,h,lg);flow(c,[{t:get('name')?get('name'):'My vision',s:.5,b:600},{t:get('word')||'Your word',b:700},{t:get('year'),s:.5,b:600}],pad,pad,Math.max(w*.35,Math.min(w*.6,(lg?sp.x-sp.r:w*.76-Math.min(w,h)*.27)-pad*1.3)),h*.62,Math.min(130,h*.3),col)}
  else{c.fillStyle=pal[0];c.fillRect(0,0,w,h);flow(c,it.t=='note'?[{t:it.text||'Type your text below the board',b:600}]:blocks(it.k),pad,pad,w-2*pad,h-2*pad,it.t=='note'?64:it.k=='close'||it.k=='affirm'?40:32,pal[1],['close','intro','affirm','income'].includes(it.k)||it.t=='note')}
  c.restore()}
 function paint(canvas,scale,out){const{W,H,items}=S.b,c=canvas.getContext('2d'),T=theme();canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingQuality='high';c.fillStyle=T[0];c.fillRect(0,0,W,H);
@@ -315,10 +324,12 @@ $('#addN').onclick=()=>{place({t:'note',text:'',col:1,h:180});$('#note').focus()
 $('#layout').onchange=e=>{const n=e.target.value;e.target.value='';if(!n)return;snap();const old=[...S.b.items,...(S.b.extra||[])].filter(i=>i.ph),b=layout(n);b.items.filter(i=>i.t=='photo').forEach(i=>{const o=old.shift();if(o)Object.assign(i,{ph:o.ph,z:o.z,fx:o.fx,fy:o.fy})});
  b.extra=old.map(o=>({ph:o.ph,z:o.z,fx:o.fx,fy:o.fy}));S.b=b;pick(null);changed();if(old.length)tell(`${old.length} photo${old.length>1?'s do':' does'} not fit this layout. Kept for you: switch to a layout with more photo spots to see ${old.length>1?'them':'it'} again.`)};
 const chip=(T,l,on,d)=>`<button ${d} aria-pressed="${on}"><span>${[T[6][0],T[7][0],T[8][0],T[9][0],T[3]].map(x=>`<i style="background:${x}"></i>`).join('')}</span>${l}</button>`;
-function palette(){const row=o=>Object.entries(o).map(([k,T])=>chip(T,k,S.theme==k,`data-t="${k}"`)).join('');$('#palB').innerHTML=row(SHOPS);$('#palR').innerHTML=row(THEMES);$('#pickC').value=S.color;
+function palette(){const row=o=>Object.entries(o).map(([k,T])=>chip(T,k,S.theme==k,`data-t="${k}"`)).join('');$('#palB').innerHTML=row(SHOPS);$('#palR').innerHTML=row(THEMES);$('#pickC').value=S.color;$('#logo').value=S.logo;
  $('#palG').innerHTML=Object.keys(KINDS).map(k=>chip(make(S.color,k),k,S.theme=='custom'&&S.kind==k,`data-g="${k}"`)).join('')}
 $('#colors').onclick=()=>{const o=$('#pal').hidden;$('#pal').hidden=!o;$('#colors').setAttribute('aria-expanded',o)};
 $('#pal').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.t)S.theme=d.t;else{S.theme='custom';S.kind=d.g}palette();$(d.t?`[data-t="${d.t}"]`:`[data-g="${d.g}"]`).focus({preventScroll:true});changed()};
+$('#logo').innerHTML='<option value="auto">Match the theme</option><option value="none">No logo</option>'+Object.keys(SHOPS).map(k=>`<option>${k}</option>`).join('');
+$('#logo').onchange=e=>{S.logo=e.target.value;changed()};
 $('#pickC').oninput=e=>{S.color=e.target.value;S.theme='custom';palette();changed()};
 $('#hide').onchange=e=>{S.hide=e.target.checked;changed()};
 $('#undo').onclick=()=>{if(!undo.length)return;S.b=JSON.parse(undo.pop());$('#undo').disabled=!undo.length;pick(null);changed()};
@@ -341,7 +352,7 @@ const F=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;
 function clean(s){const f=fresh(),p={...f.p};for(const[k,v]of Object.entries(s.p||{}))p[k]=Array.isArray(v)?v:String(v??'');
  for(const k of['affirm','reasons','giveup','strong','weak'])p[k]=Array.isArray(p[k])?Array.from(p[k],x=>String(x??'')):[];p.plans=Array.isArray(p.plans)?Array.from(p.plans,q=>[String(q?.[0]??''),String(q?.[1]??'')]):[];
  const b=s.b&&Array.isArray(s.b.items)?{extra:Array.isArray(s.b.extra)?s.b.extra.filter(x=>x&&x.ph):[],W:F(s.b.W,1600),H:F(s.b.H,1000),items:s.b.items.map(i=>({...i,x:F(i.x,0),y:F(i.y,0),w:F(i.w,300),h:F(i.h,200),r:F(i.r,0),col:F(i.col,0)}))}:f.b;
- return{v:1,theme:s.theme=='custom'||Object.hasOwn(THEMES,s.theme)||Object.hasOwn(SHOPS,s.theme)?s.theme:'Summit',color:/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#1a8892',kind:Object.hasOwn(KINDS,s.kind)?s.kind:'Shades',hide:!!s.hide,weeks:s.weeks&&typeof s.weeks=='object'?s.weeks:{},p,b}}
+ return{v:1,theme:s.theme=='custom'||Object.hasOwn(THEMES,s.theme)||Object.hasOwn(SHOPS,s.theme)?s.theme:'Summit',logo:s.logo=='none'||Object.hasOwn(SHOPS,s.logo)?s.logo:'auto',color:/^#[0-9a-f]{6}$/i.test(s.color)?s.color:'#1a8892',kind:Object.hasOwn(KINDS,s.kind)?s.kind:'Shades',hide:!!s.hide,weeks:s.weeks&&typeof s.weeks=='object'?s.weeks:{},p,b}}
 $('#fB').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text());if(d.app!='vision-board'||!d.state)throw 0}catch(x){status('That is not a vision board backup file.',1);return}
  if(!confirm('Replace the board on this device with the one in this file?'))return;
  try{await idb('readwrite',s=>s.clear())}catch(x){}
@@ -352,6 +363,7 @@ function refresh(){sel=null;palette();$('#hide').checked=S.hide;$('#undo').disab
 (async()=>{let had=0,fail=0;try{db=await openDb();const s=await idb('readonly',o=>o.get('state'));if(s){S=clean(JSON.parse(s));had=1}
   const used=new Set([...S.b.items,...(S.b.extra||[])].map(i=>i.ph).filter(Boolean)),ks=(await idb('readonly',o=>o.getAllKeys())).filter(k=>k.startsWith('photo:'));
   for(const k of ks){const id=k.slice(6);if(!used.has(id)){await idb('readwrite',o=>o.delete(k));continue}photos[id]=await idb('readonly',o=>o.get(k));await loadImg(id,photos[id])}}catch(e){fail=1}
+ await Promise.all(Object.entries(typeof LOGOS=='object'?LOGOS:{}).map(([k,v])=>new Promise(ok=>{const i=new Image;i.onload=()=>{logoImg[k]=i;ok()};i.onerror=ok;i.src=v})));
  refresh();status(fail?'Not saving in this browser. Use Back up.':had?'Saved on this device':'Saves on this device as you type',fail);
  navigator.storage?.persist?.().catch(()=>{});
  Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 20px Jost'))).then(draw,draw)})();
